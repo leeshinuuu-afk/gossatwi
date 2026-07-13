@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>고싸튀 - 해성인 유형 테스트</title>
+    <meta name="description" content="나는 어떤 해성인 유형일까? 20문항으로 알아보는 해성고 성향 분석 테스트">
+    <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js"></script>
+</head>
+<body>
+    <div id="app">
+        <!-- 홈 화면 -->
+        <section id="home-screen" class="screen active">
+            <div class="content-wrapper">
+                <h1 class="app-title">고싸튀</h1>
+                <p class="app-subtitle">고민 싸고 튀기</p>
+                
+                <div class="card intro-card">
+                    <p class="intro-quote">"나를 찾아가는 시간:)<br>혼자 고민하지 말고, 잠시 내려놓아 보세요."</p>
+                    
+                    <div class="app-description">
+                        <h3>앱 소개</h3>
+                        <p>고싸튀는 학생들이 자신의 고민과 정체성을 돌아볼 수 있도록 만든 자아 탐색 테스트입니다. 16개의 문항을 통해 나의 유형을 알아보고, 고민을 남기면 제작자가 쪽지로 답변을 보내드립니다.</p>
+                    </div>
+                </div>
+
+                <div class="home-buttons">
+                    <button id="start-btn" class="primary-btn">테스트 시작하기</button>
+                    <button id="open-check-reply-btn" class="secondary-btn" style="margin-top: 12px;">내 쪽지 확인하기</button>
+                </div>
+            </div>
+            <div class="footer">고들고들 팀 제작</div>
+
+            <!-- 쪽지 확인 모달 -->
+            <div id="reply-modal" class="modal-overlay" style="display: none;">
+                <div class="modal-content card">
+                    <h3>쪽지 확인</h3>
+                    <p>발급받은 4자리 코드를 입력해주세요.</p>
+                    <input type="text" id="reply-code-input" placeholder="예: A1B2" maxlength="4" style="text-transform: uppercase;">
+                    <button id="check-reply-btn" class="primary-btn" style="margin-top: 16px;">확인</button>
+                    <button id="close-reply-modal" class="secondary-btn" style="margin-top: 8px;">닫기</button>
+                    
+                    <div id="reply-result-area" style="display: none; margin-top: 20px; text-align: left;">
+                        <h4>나의 고민:</h4>
+                        <p id="reply-my-worry" class="worry-text"></p>
+                        <h4>제작자 답변:</h4>
+                        <p id="reply-admin-text" class="reply-text"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 설문 화면 -->
+        <section id="survey-screen" class="screen">
+            <div class="progress-container">
+                <div class="progress-text"><span id="current-step">1</span> / 20</div>
+                <div class="progress-bar">
+                    <div id="progress-fill" class="progress-fill"></div>
+                </div>
+            </div>
+
+            <div class="survey-container" id="questions-container">
+                <!-- JavaScript로 20개 문항이 자동 생성됩니다 -->
+            </div>
+
+            <div class="nav-buttons">
+                <button id="prev-btn" class="secondary-btn" style="display: none;">이전</button>
+                <button id="next-btn" class="primary-btn">다음</button>
+                <button id="show-result-btn" class="primary-btn" style="display: none;">결과 보기</button>
+            </div>
+        </section>
+
+        <!-- 결과 및 고민 입력 화면 -->
+        <section id="result-screen" class="screen">
+            <div class="content-wrapper" style="justify-content: flex-start; padding-top: 20px;">
+                <h2 style="margin-bottom: 20px;">나의 유형은?</h2>
+                <div class="card result-card">
+                    <h1 id="result-type-name" style="color: var(--primary-color); margin-bottom: 10px;">결과 계산 중...</h1>
+                    <p id="result-type-desc">이 유형은 임시로 표시된 결과입니다. 실제 결과는 추후에 제공될 예정입니다.</p>
+                </div>
+
+                <div class="card worry-card" style="margin-top: 20px;">
+                    <h3 style="margin-bottom: 12px; font-size: 1.1rem;">(선택) 요즘 가장 큰 고민이 있나요?<br><span style="font-size: 0.9rem; color: var(--text-muted);">(인간 관계, 성적, 진로 등등)</span></h3>
+                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 16px; word-break: keep-all;">
+                        고민을 자유롭게 남겨주시면 제작자가 쪽지로 답변을 달아드립니다. (남기지 않고 바로 제출하셔도 됩니다.)
+                    </p>
+                    <textarea id="final-worry-input" placeholder="여기에 고민을 적어주세요..." class="large-input" style="min-height: 120px;"></textarea>
+                </div>
+
+                <button id="submit-btn" class="primary-btn" style="margin-top: 20px;">최종 제출하기</button>
+            </div>
+        </section>
+
+        <!-- 완료 화면 -->
+        <section id="complete-screen" class="screen">
+            <div class="content-wrapper">
+                <div class="card complete-card">
+                    <h2 class="complete-title">접수 완료!</h2>
+                    <p class="complete-msg">고민이 성공적으로 접수되었습니다.<br>제작자의 답변(쪽지)을 확인하려면<br>아래 코드를 꼭 기억해주세요!</p>
+                    <div class="code-box">
+                        <span id="issued-code">AAAA</span>
+                    </div>
+                </div>
+                <button id="home-btn" class="primary-btn">처음으로 돌아가기</button>
+            </div>
+            <div class="footer">고들고들 팀 제작</div>
+        </section>
+
+        <!-- 관리자 화면 -->
+        <section id="admin-screen" class="screen">
+            <div class="admin-header">
+                <h2>고싸튀 관리자 대시보드</h2>
+                <button id="admin-home-btn" class="secondary-btn small">홈으로</button>
+            </div>
+            <div id="admin-content" class="admin-content">
+                <p class="loading-msg">데이터를 불러오는 중입니다...</p>
+            </div>
+        </section>
+    </div>
+
+    <script src="app.js?v=4"></script>
+</body>
+</html>
